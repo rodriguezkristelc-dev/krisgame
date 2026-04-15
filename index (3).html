@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>🎂 Para Taty (Mamá)</title>
+
+<style>
+  body {
+    text-align: center;
+    font-family: Arial;
+    background: linear-gradient(to right, #ffe0ec, #fff5cc);
+  }
+
+  canvas {
+    background: white;
+    border: 3px solid pink;
+    border-radius: 10px;
+  }
+
+  h1 { font-size: 30px; }
+
+  #pantallaInicio {
+    margin-top: 100px;
+  }
+
+  #mensaje {
+    font-size: 24px;
+    margin-top: 10px;
+  }
+
+  button {
+    padding: 15px;
+    font-size: 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    background: pink;
+  }
+</style>
+</head>
+
+<body>
+
+<div id="pantallaInicio">
+  <h1>🎂 Feliz cumpleaños Taty (Mamá) 🎂</h1>
+  <p>💖 Tengo algo especial para ti 💖</p>
+  <button onclick="iniciar()">🎮 Jugar</button>
+</div>
+
+<div id="juegoPantalla" style="display:none;">
+
+<h1>💖 Atrapa los recuerdos, Taty (Mamá) 💖</h1>
+
+<canvas id="juego" width="400" height="500"></canvas>
+
+<p id="puntos">Recuerdos: 0</p>
+<p id="record">🏆 Récord: 0</p>
+<p id="mensaje"></p>
+
+<button onclick="reiniciar()">🔄 Volver a jugar</button>
+
+</div>
+
+<script>
+let canvas, ctx;
+let jugador, objetos, puntos, record = 0;
+
+// iniciar juego
+function iniciar() {
+  document.getElementById("pantallaInicio").style.display = "none";
+  document.getElementById("juegoPantalla").style.display = "block";
+
+  canvas = document.getElementById("juego");
+  ctx = canvas.getContext("2d");
+
+  jugador = { x: 160, y: 450, w: 80, h: 20 };
+  objetos = [];
+  puntos = 0;
+
+  document.addEventListener("mousemove", mover);
+
+  setInterval(crearObjeto, 900);
+  actualizar();
+}
+
+function mover(e) {
+  let rect = canvas.getBoundingClientRect();
+  jugador.x = e.clientX - rect.left - jugador.w / 2;
+}
+
+// emojis
+let cosas = ["💖","🌸","🎂","🎁","😊"];
+
+function crearObjeto() {
+  let emoji = cosas[Math.floor(Math.random() * cosas.length)];
+
+  objetos.push({
+    x: Math.random() * 360,
+    y: 0,
+    velocidad: 3 + Math.random() * 2,
+    emoji: emoji
+  });
+}
+
+function actualizar() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "pink";
+  ctx.fillRect(jugador.x, jugador.y, jugador.w, jugador.h);
+
+  objetos.forEach(o => {
+    o.y += o.velocidad;
+
+    ctx.font = "20px Arial";
+    ctx.fillText(o.emoji, o.x, o.y);
+
+    if (
+      o.y > jugador.y &&
+      o.x > jugador.x &&
+      o.x < jugador.x + jugador.w
+    ) {
+      puntos++;
+      document.getElementById("puntos").innerHTML =
+        "Recuerdos: " + puntos;
+
+      // 🏆 actualizar récord
+      if (puntos > record) {
+        record = puntos;
+        document.getElementById("record").innerHTML =
+          "🏆 Récord: " + record;
+      }
+
+      o.y = 600;
+
+      // 💌 MENSAJE
+      if (puntos == 7) {
+        document.getElementById("mensaje").innerHTML =
+          "💖 Taty (Mamá), gracias por todo 💖<br>" +
+          "Eres la mejor mamá del mundo 🌸<br>" +
+          "Te amo muchísimo 💕";
+      }
+    }
+  });
+
+  requestAnimationFrame(actualizar);
+}
+
+function reiniciar() {
+  objetos = [];
+  puntos = 0;
+  document.getElementById("puntos").innerHTML = "Recuerdos: 0";
+  document.getElementById("mensaje").innerHTML = "";
+}
+</script>
+
+</body>
+</html>
